@@ -1,10 +1,13 @@
-name: Build LAMSA APK
+name: Build and Publish LAMSA APK
 
 on:
   push:
     branches:
       - main
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -33,8 +36,14 @@ jobs:
         working-directory: LAMSA_ANDROID_SEPARATE
         run: gradle assembleDebug
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - name: Prepare APK
+        run: |
+          cp LAMSA_ANDROID_SEPARATE/app/build/outputs/apk/debug/app-debug.apk LAMSA.apk
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: LAMSA-Android-APK
-          path: LAMSA_ANDROID_SEPARATE/app/build/outputs/apk/debug/app-debug.apk
+          tag_name: android-latest
+          name: LAMSA Android
+          files: LAMSA.apk
+          make_latest: true
